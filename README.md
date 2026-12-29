@@ -36,12 +36,17 @@ as regras vivem no banco (`supabase/migrations`). O `dist/` pode ser hospedado e
 
 ## Como colocar no ar
 
-1. **Supabase**: crie um projeto e aplique `supabase/migrations/0001_nucleo.sql` (SQL Editor → colar → Run).
-2. **Primeiro acesso**: cadastre-se pela tela de login — o **primeiro usuário vira diretoria**. Faça isso logo,
-   e em seguida desative novos cadastros abertos (Authentication → Sign In / Providers → *Allow new users to sign up*)
-   ou convide as pessoas por *Authentication → Users → Invite*. Quem entrar depois nasce **inativo** até a diretoria ativar em *Equipe*.
-3. Copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (a chave pública *anon/publishable*; nunca a `service_role`).
-4. `npm install && npm run dev` (desenvolvimento) ou `npm run build` e publique a pasta `dist/`. Na hospedagem, defina as mesmas duas variáveis.
+O projeto Supabase **Grid Construtora** (`gvrokmxsjumndxmbacte`, região São Paulo) já existe e as migrações
+`0001` a `0003` já foram aplicadas nele. Em um projeto novo, aplique os três arquivos de `supabase/migrations/`, em ordem
+(SQL Editor → colar → Run).
+
+1. **Variáveis**: copie `.env.example` para `.env` (ou configure na hospedagem) com `VITE_SUPABASE_URL` e
+   `VITE_SUPABASE_ANON_KEY` (a chave pública *publishable/anon*; nunca a `service_role`).
+2. **Publicar**: `npm install && npm run build` e hospede a pasta `dist/` (Vercel, Cloudflare Pages, Netlify…).
+3. **Primeiro acesso — faça logo após publicar**: cadastre-se pela tela de login. **O primeiro usuário vira diretoria.**
+   Em seguida desative cadastros abertos (Supabase → Authentication → Sign In / Providers → *Allow new users to sign up*)
+   e convide as pessoas por *Authentication → Users → Invite*. Quem entrar depois nasce **inativo** até a diretoria ativar em *Equipe*.
+4. Desenvolvimento local: `npm run dev`.
 
 ## Testes das regras do banco
 
@@ -50,7 +55,7 @@ Rodam num Postgres comum, simulando o `auth` do Supabase:
 ```bash
 createdb gridtest
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/00_stub_supabase.sql
-psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/migrations/0001_nucleo.sql
+for f in supabase/migrations/000*.sql; do psql -v ON_ERROR_STOP=1 -d gridtest -f $f; done
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/01_nucleo.test.sql   # deve terminar com "TODOS OS TESTES PASSARAM"
 ```
 

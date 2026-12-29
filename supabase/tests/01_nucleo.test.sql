@@ -1,5 +1,5 @@
 -- Teste do núcleo: percorre o fluxo com papéis diferentes e tenta burlar as travas.
--- Uso (Postgres de teste, após 00_stub_supabase.sql e a migração 0001):
+-- Uso (Postgres de teste, após 00_stub_supabase.sql e as migrações 0001, 0002 e 0003):
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/01_nucleo.test.sql
 create schema if not exists tt;
 grant usage on schema tt to authenticated;
@@ -92,6 +92,11 @@ begin
   perform aprovar_orcamento(v_orc);
   assert (select etapa from obras where id = v_obra) = 'aguardando_pedido', 'aprovação avança a etapa';
   assert (select orcamento_vigente_id from obras where id = v_obra) = v_orc, 'orçamento vigente definido';
+
+  -- Regressão: burlas feitas DEPOIS de chamar funções do fluxo, na MESMA transação, continuam barradas.
+  perform tt.deve_falhar(format($q$update obras set etapa='concluida' where id='%s'$q$, v_obra), 'controlado pelo fluxo');
+  perform tt.deve_falhar(format($q$update obras set pedido_numero='FRAUDE' where id='%s'$q$, v_obra), 'controlado pelo fluxo');
+  perform tt.deve_falhar(format($q$update orcamentos set status='rascunho' where id='%s'$q$, v_orc), 'ações do orçamento');
 
   -- Valores: comercial vê margem; campo e compras NÃO veem preço/custo.
   select valor_aprovado into v_val from v_obras_painel where id = v_obra;
