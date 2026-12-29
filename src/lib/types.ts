@@ -104,3 +104,20 @@ export interface Frete {
 export interface Entrega { id: string; recebido_em: string; nota_fiscal: string | null; observacao: string | null }
 export interface CompraRow { obra_id: string; status: CompraStatus; enviado_em: string | null; liberado_em: string | null }
 export interface AnaliseCompra { pendencias: string[]; excecoes: number; total: number }
+
+// ---------- Fase 3: Recebimento ----------
+export type NfStatus = 'emitida' | 'no_portal' | 'quitada' | 'cancelada'
+export type RetencaoTipo = 'iss' | 'inss' | 'irrf' | 'pis' | 'cofins' | 'csll' | 'outras'
+export const RETENCOES: Record<RetencaoTipo, string> = {
+  iss: 'ISS', inss: 'INSS', irrf: 'IRRF', pis: 'PIS', cofins: 'COFINS', csll: 'CSLL', outras: 'Outras',
+}
+export type AntecipStatus = 'pendente' | 'solicitada' | 'realizada' | 'dispensada'
+export interface Recebivel {
+  nf_id: string; obra_id: string; codigo: string; titulo: string; cliente_nome: string
+  numero: string; emissao: string; valor_bruto: number; vencimento: string; status: NfStatus; portal_em: string | null
+  ret_esperada: number; ret_aplicada: number | null; liquido_esperado: number
+  situacao: 'quitada' | 'cancelada' | 'vencida' | 'a_vencer'; dias_para_vencer: number
+  antecip_status: AntecipStatus | null; antecip_prazo: string | null; dias_para_antecipar: number | null; antecip_custo: number | null
+  data_pagamento: string | null; valor_recebido: number | null; diferenca: number | null
+}
+export interface NfRetencao { nf_id: string; tipo: RetencaoTipo; valor_esperado: number; valor_aplicado: number | null }

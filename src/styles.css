@@ -12,7 +12,7 @@ small { font-size: .8rem; } .muted { color: var(--muted); }
 
 .topo { background: var(--brand); color: #fff; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
 .marca { color: var(--accent); white-space: nowrap; }
-.topo nav { display: flex; gap: .25rem; flex: 1; }
+.topo nav { display: flex; gap: .25rem; flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; }
 .topo nav a { color: #cbd2d9; padding: .35rem .7rem; border-radius: 6px; }
 .topo nav a.active { background: #364452; color: #fff; text-decoration: none; }
 .usuario { display: flex; gap: .6rem; align-items: center; font-size: .85rem; color: #cbd2d9; }
@@ -104,3 +104,15 @@ ul.pendencias { margin: .3rem 0 0; padding-left: 1.1rem; } .progresso { height: 
 .estouro { color: var(--bad); font-weight: 600; }
 input[type=radio], input[type=checkbox] { width: auto; min-width: 0; flex: none; accent-color: var(--accent, #0b5fff); }
 table.mapa td input[type=radio] { width: 18px; height: 18px; }
+/* Recebimento */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; margin: 1rem 0; }
+.kpi { background: #fff; border: 1px solid var(--line, #e2e6ea); border-radius: 10px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .15rem; }
+.kpi strong { font-size: 1.3rem; } .kpi.alerta { border-color: #f5b4b4; background: #fff5f5; } .kpi.atencao { border-color: #f3d58a; background: #fffbeb; }
+.nf { border: 1px solid var(--line, #e2e6ea); border-radius: 10px; padding: .8rem 1rem; margin: .7rem 0; background: #fff; }
+.nf.quitada { background: #f6fbf7; } .nf.cancelada { opacity: .6; }
+.nf h4 { margin: 0; } .nf .dados { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .5rem 0; font-size: .92rem; } .nf .dados div { display: flex; flex-direction: column; }
+.tag { padding: .1rem .55rem; border-radius: 99px; font-size: .75rem; font-weight: 600; background: #e5e9ee; white-space: nowrap; }
+.tag.ok { background: #dcfce7; color: #166534; } .tag.ruim { background: #fde2e2; color: #991b1b; } .tag.atencao { background: #fff1cc; color: #7a4a05; }
+.retencoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; }
+.retencoes label { display: flex; flex-direction: column; font-size: .8rem; gap: .15rem; }
+.form-nf { background: #fafbfc; border: 1px dashed #cfd6dd; border-radius: 10px; padding: .8rem 1rem; margin-top: .6rem; }

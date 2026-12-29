@@ -36,11 +36,28 @@ Aba **Compras** dentro da obra e tela **Fornecedores**. Tudo validado no banco:
 | Recebimento | Campo/compras conferem por item e por NF; o marco "materiais entregues" fecha sozinho quando tudo chegou |
 | Sigilo | O campo levanta materiais e confere entrega, mas **não vê preço, cotação nem frete** |
 
+## Fase 3 · Recebimento
+
+Aba **Faturamento** na obra e tela **Recebíveis** (financeiro, comercial e diretoria). O sistema **registra e controla** a NF; a emissão continua no sistema fiscal.
+
+| Trava | Regra |
+|---|---|
+| Quando faturar | Só com a obra **concluída** (termo de aceite assinado) e NF não anterior à conclusão |
+| Valor | A soma das NFs ativas **não passa do valor aprovado**; para cobrar mais, só com aditivo aprovado |
+| Vencimento | Emissão + prazo do cliente (60 dias por padrão). Mudar exige motivo e fica no histórico |
+| Portal do cliente | NF passa de "fora do portal" → "no portal" → paga. Fora do portal aparece como alerta |
+| Antecipação | Prazo de decisão de **7 dias após a NF**. Solicitar → concluir (com custo calculado). **Dispensar só a diretoria**, com justificativa |
+| Retenções | Esperadas por tipo na emissão × aplicadas pelo cliente no pagamento; divergência fica sinalizada |
+| Pagamento | Se recebido + retenções ≠ NF, a baixa exige justificativa (glosa, desconto, multa) |
+| Etapas da obra | Vira *faturada* na 1ª NF e *recebida* quando tudo está faturado e quitado; cancelar a única NF volta para *concluída* |
+
+Limites atuais: um pagamento por NF (sem baixa parcial) e sem relatório de fluxo de caixa (vem com o caixa de obra, na Fase 4).
+
 ## Roadmap
 
 1. ✅ Núcleo
 2. ✅ Compras: mapa de cotações (mín. 3), aprovação, frete, conferência de entrega
-3. Recebimento: NF, 60 dias, antecipação (7 dias), retenções esperadas × recebidas, status no portal do cliente
+3. ✅ Recebimento: NF, 60 dias, antecipação (7 dias), retenções esperadas × recebidas, status no portal do cliente
 4. Terceiros e caixa de obra: contratos de empreitada, pagamentos, adiantamentos e prestação de contas
 5. Campo: visita e relatório fotográfico com IA, ferramentas alugadas, alimentação/hospedagem, viagens
 
@@ -52,7 +69,7 @@ as regras vivem no banco (`supabase/migrations`). O `dist/` pode ser hospedado e
 ## Como colocar no ar
 
 O projeto Supabase **Grid Construtora** (`gvrokmxsjumndxmbacte`, região São Paulo) já existe e as migrações
-`0001` a `0004` já foram aplicadas nele. Em um projeto novo, aplique os quatro arquivos de `supabase/migrations/`, em ordem
+`0001` a `0005` já foram aplicadas nele. Em um projeto novo, aplique os cinco arquivos de `supabase/migrations/`, em ordem
 (SQL Editor → colar → Run).
 
 1. **Variáveis**: copie `.env.example` para `.env` (ou configure na hospedagem) com `VITE_SUPABASE_URL` e
@@ -72,10 +89,12 @@ createdb gridtest
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/00_stub_supabase.sql
 for f in supabase/migrations/000*.sql; do psql -v ON_ERROR_STOP=1 -d gridtest -f $f; done
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/01_nucleo.test.sql   # deve terminar com "TODOS OS TESTES PASSARAM"
-# 02 exige banco novo (recrie o gridtest antes):
+# 02 e 03 exigem banco novo (recrie o gridtest antes de cada um):
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/02_compras.test.sql  # "TODOS OS TESTES DE COMPRAS PASSARAM"
+# 03 também exige banco novo:
+psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/03_recebimento.test.sql  # "TODOS OS TESTES DE RECEBIMENTO PASSARAM"
 ```
 
-## Pontos a validar com o contador (antes da Fase 3)
+## Pontos a validar com o contador
 
-Retenções (INSS, ISS, federais), local de recolhimento do ISS em obra fora do estado e emissão de NF (NFS-e). O sistema não terá percentuais fixos no código: as regras serão configuráveis por cliente/obra.
+Retenções (INSS, ISS, federais), local de recolhimento do ISS em obra fora do estado e emissão de NF (NFS-e). **O sistema não calcula imposto**: o Financeiro informa os valores esperados na NF e, no pagamento, os que o cliente realmente descontou; o sistema aponta a diferença. Se quiser cálculo automático, as alíquotas precisam vir do contador (variam por município e serviço).

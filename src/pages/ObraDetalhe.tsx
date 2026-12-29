@@ -7,7 +7,9 @@ import { BadgeEtapa, Erro } from '../components/ui'
 import FluxoAcoes from '../components/FluxoAcoes'
 import Escopo from '../components/Escopo'
 import Marcos from '../components/Marcos'
+import { useAuth } from '../auth'
 import Compras from '../components/Compras'
+import Faturamento from '../components/Faturamento'
 import Historico from '../components/Historico'
 
 export interface ObraCtx {
@@ -20,10 +22,11 @@ export interface ObraCtx {
   recarregar: () => Promise<void>
   setErro: (m: string | null) => void
 }
-type Aba = 'resumo' | 'escopo' | 'preparacao' | 'compras' | 'historico'
+type Aba = 'resumo' | 'escopo' | 'preparacao' | 'compras' | 'faturamento' | 'historico'
 
 export default function ObraDetalhe() {
   const { id } = useParams()
+  const { pode } = useAuth()
   const [dados, setDados] = useState<Omit<ObraCtx, 'recarregar' | 'setErro'> | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [aba, setAba] = useState<Aba>('resumo')
@@ -52,6 +55,7 @@ export default function ObraDetalhe() {
   const { obra, painel } = dados
   const ctx: ObraCtx = { ...dados, recarregar, setErro }
   const mostrarPrep = obra.etapa === 'preparacao' || dados.marcos.length > 0
+  const mostrarFat = ['concluida', 'faturada', 'recebida'].includes(obra.etapa) && pode('comercial', 'financeiro')
 
   return (
     <section>
@@ -73,6 +77,7 @@ export default function ObraDetalhe() {
         <button className={aba === 'escopo' ? 'ativa' : ''} onClick={() => setAba('escopo')}>Escopo e orçamento</button>
         {mostrarPrep && <button className={aba === 'preparacao' ? 'ativa' : ''} onClick={() => setAba('preparacao')}>Preparação e marcos</button>}
         {mostrarPrep && <button className={aba === 'compras' ? 'ativa' : ''} onClick={() => setAba('compras')}>Compras</button>}
+        {mostrarFat && <button className={aba === 'faturamento' ? 'ativa' : ''} onClick={() => setAba('faturamento')}>Faturamento</button>}
         <button className={aba === 'historico' ? 'ativa' : ''} onClick={() => setAba('historico')}>Histórico</button>
       </div>
 
@@ -98,6 +103,7 @@ export default function ObraDetalhe() {
       {aba === 'escopo' && <Escopo {...ctx} />}
       {aba === 'preparacao' && mostrarPrep && <Marcos {...ctx} />}
       {aba === 'compras' && mostrarPrep && <Compras {...ctx} />}
+      {aba === 'faturamento' && mostrarFat && <Faturamento {...ctx} />}
       {aba === 'historico' && <Historico {...ctx} />}
     </section>
   )

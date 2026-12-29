@@ -73,7 +73,9 @@ export default function FluxoAcoes({ obra, painel, recarregar, setErro }: ObraCt
         {pode() && <AcaoComTexto perigo rotulo="Cancelar obra" placeholder="Motivo do cancelamento" minimo={10} onConfirmar={(t) => avancar('cancelada', t)} />}
       </>}
 
-      {obra.etapa === 'concluida' && <p>Obra concluída e aceita. O faturamento (NF, prazo de 60 dias, antecipação e retenções) chega na <strong>Fase 3</strong>.</p>}
+      {obra.etapa === 'concluida' && <p>Obra concluída e aceita. Próximo passo: o Financeiro registra a NF na aba <strong>Faturamento</strong>.</p>}
+      {obra.etapa === 'faturada' && <p>NF registrada. Acompanhe portal do cliente, antecipação (decidir em 7 dias) e pagamento na aba <strong>Faturamento</strong>.</p>}
+      {obra.etapa === 'recebida' && <p>Tudo faturado e recebido. Obra encerrada financeiramente.</p>}
       {(obra.etapa === 'perdida' || obra.etapa === 'cancelada') && <p>Obra encerrada: {obra.motivo_encerramento}</p>}
     </div>
   )
