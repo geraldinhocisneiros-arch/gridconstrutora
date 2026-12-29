@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../auth'
 import { rpc } from '../lib/supabase'
-import { brl, dataBR } from '../lib/format'
+import { brl, dataBR, dinheiro } from '../lib/format'
 import { nomeFornecedor, type CompraStatus, type Entrega, type Fornecedor, type Frete, type Material, type Obra } from '../lib/types'
 
 const num = (v: string) => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0 }
@@ -27,7 +27,7 @@ export default function Logistica({ obra, status, mats, fretes, forns, entregas,
     e.preventDefault()
     return rodar(async () => {
       await rpc('contratar_frete', {
-        p_obra: obra.id, p_fornecedor: fr.fornecedor_id, p_valor: num(fr.valor), p_descricao: fr.descricao.trim() || null,
+        p_obra: obra.id, p_fornecedor: fr.fornecedor_id, p_valor: dinheiro(fr.valor), p_descricao: fr.descricao.trim() || null,
         p_origem: fr.origem.trim() || null, p_destino: fr.destino.trim() || null, p_data_prevista: fr.data || null, p_obs: null,
       })
       setFr({ fornecedor_id: '', valor: '', descricao: '', origem: '', destino: '', data: '' })

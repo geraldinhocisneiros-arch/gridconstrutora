@@ -21,3 +21,17 @@ export function textoPrazo(dias: number | null): string {
   if (dias === 0) return 'vence hoje'
   return `${dias} dia(s) para iniciar`
 }
+
+/**
+ * Lê valor em reais digitado pelo usuário, aceitando "1.234,50", "1234,50" e "1234.50".
+ * Nunca remove ponto decimal por engano: "1250.50" é 1250,50 (e não 125.050).
+ * "1.234" ou "1.234.567" (grupos de 3 dígitos) são tratados como separador de milhar.
+ */
+export function dinheiro(v: string): number {
+  let s = String(v).replace(/R\$|\s/g, '')
+  if (!s) return 0
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.')
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '')
+  const n = Number(s)
+  return Number.isFinite(n) ? n : 0
+}

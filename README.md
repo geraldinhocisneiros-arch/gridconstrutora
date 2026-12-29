@@ -14,7 +14,7 @@ Do e-mail de orçamento até o recebimento da nota, com **travas** que impedem p
 | Pedido do cliente | Sem nº do pedido (PO), a obra não entra em preparação. Registrar o pedido inicia a contagem de **7 dias** |
 | Início da obra | Só inicia com todos os marcos concluídos ou **dispensados pela diretoria com justificativa** |
 | Conclusão | Só conclui com **termo de aceite** do cliente |
-| Contrato de empreitada | Marco controlado pela Fase 4: até lá, só a diretoria pode dispensar, com justificativa auditada |
+| Contrato de empreitada | Marco concluído automaticamente ao ativar o contrato (Fase 4); a diretoria pode dispensar, com justificativa auditada |
 
 - Alerta de prazo (no prazo / crítica / atrasada) e painel por etapa
 - Histórico (auditoria) imutável de cada obra
@@ -51,14 +51,28 @@ Aba **Faturamento** na obra e tela **Recebíveis** (financeiro, comercial e dire
 | Pagamento | Se recebido + retenções ≠ NF, a baixa exige justificativa (glosa, desconto, multa) |
 | Etapas da obra | Vira *faturada* na 1ª NF e *recebida* quando tudo está faturado e quitado; cancelar a única NF volta para *concluída* |
 
-Limites atuais: um pagamento por NF (sem baixa parcial) e sem relatório de fluxo de caixa (vem com o caixa de obra, na Fase 4).
+Limites atuais: um pagamento por NF (sem baixa parcial) e sem relatório de fluxo de caixa (o caixa de obra da Fase 4 cobre só despesas de campo).
+
+## Fase 4 · Terceiros e caixa de obra
+
+| Controle | Como funciona |
+|---|---|
+| Contrato de empreitada | Financeiro cria o rascunho (obra em preparação/execução) e só ativa com data de assinatura e conferência de documentos. Ativar conclui o marco *contrato de empreitada* sozinho |
+| Avanço físico | Quem acompanha a obra (Campo/Comercial) informa o % acumulado; **quem paga não mede**. O Campo vê só avanço, nunca valores |
+| Pagamento a terceiro | Solicitar → aprovar (outra pessoa; diretoria exceto) → pagar (forma + comprovante). Medição limitada ao valor × avanço medido; adiantamento limitado ao teto do contrato (padrão **20%**, ajustável por contrato) |
+| Aditivo / rescisão | Só a diretoria; aditivo nunca fica abaixo do que já foi solicitado/pago; rescisão exige motivo e não há pendências |
+| Caixa de obra | Livro-razão imutável: aporte (Financeiro, com responsável), despesa (Campo/Compras/Financeiro, com saldo suficiente e comprovante ou justificativa), conferência/glosa (quem lançou não confere), devolução de saldo |
+| Custos da obra | Orçado × comprometido (compras + frete + contratos + caixa) e margem prevista; só Financeiro/Comercial |
+
+Limites atuais: comprovantes são só referência em texto (sem upload de arquivo), não há retenção de garantia/INSS sobre terceiros, e **pagamentos a fornecedores de materiais e despesas gerais da empresa (fora de obra) ainda não são controlados** (previsto como fase 4b).
 
 ## Roadmap
 
 1. ✅ Núcleo
 2. ✅ Compras: mapa de cotações (mín. 3), aprovação, frete, conferência de entrega
 3. ✅ Recebimento: NF, 60 dias, antecipação (7 dias), retenções esperadas × recebidas, status no portal do cliente
-4. Terceiros e caixa de obra: contratos de empreitada, pagamentos, adiantamentos e prestação de contas
+4. ✅ Terceiros e caixa de obra: contratos de empreitada, pagamentos, adiantamentos e prestação de contas
+4b. Contas a pagar de fornecedores e pagamentos gerais da empresa
 5. Campo: visita e relatório fotográfico com IA, ferramentas alugadas, alimentação/hospedagem, viagens
 
 ## Stack (a mais barata possível)
@@ -69,7 +83,7 @@ as regras vivem no banco (`supabase/migrations`). O `dist/` pode ser hospedado e
 ## Como colocar no ar
 
 O projeto Supabase **Grid Construtora** (`gvrokmxsjumndxmbacte`, região São Paulo) já existe e as migrações
-`0001` a `0005` já foram aplicadas nele. Em um projeto novo, aplique os cinco arquivos de `supabase/migrations/`, em ordem
+`0001` a `0006` já foram aplicadas nele. Em um projeto novo, aplique os seis arquivos de `supabase/migrations/`, em ordem
 (SQL Editor → colar → Run).
 
 1. **Variáveis**: copie `.env.example` para `.env` (ou configure na hospedagem) com `VITE_SUPABASE_URL` e
@@ -91,8 +105,9 @@ for f in supabase/migrations/000*.sql; do psql -v ON_ERROR_STOP=1 -d gridtest -f
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/01_nucleo.test.sql   # deve terminar com "TODOS OS TESTES PASSARAM"
 # 02 e 03 exigem banco novo (recrie o gridtest antes de cada um):
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/02_compras.test.sql  # "TODOS OS TESTES DE COMPRAS PASSARAM"
-# 03 também exige banco novo:
+# 03 e 04 também exigem banco novo:
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/03_recebimento.test.sql  # "TODOS OS TESTES DE RECEBIMENTO PASSARAM"
+psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/04_terceiros_caixa.test.sql  # "TODOS OS TESTES DE TERCEIROS E CAIXA PASSARAM"
 ```
 
 ## Pontos a validar com o contador

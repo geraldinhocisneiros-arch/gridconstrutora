@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth'
 import { supabase, rpc, msgErro } from '../lib/supabase'
-import { brl, dataBR } from '../lib/format'
+import { brl, dataBR, dinheiro } from '../lib/format'
 import { valorDoItem, type EscopoItem, type Orcamento, type OrcStatus } from '../lib/types'
 import { AcaoComTexto } from './ui'
 import type { ObraCtx } from '../pages/ObraDetalhe'
@@ -46,7 +46,7 @@ export default function Escopo({ obra, orcs, recarregar, setErro }: ObraCtx) {
         .insert({ orcamento_id: sel.id, ordem, descricao: novo.descricao.trim(), unidade: novo.unidade.trim() || 'un', quantidade: num(novo.quantidade) })
         .select('id').single()
       if (error) throw error
-      const { error: e2 } = await supabase.from('escopo_valores').insert({ item_id: data.id, custo_unitario: num(novo.custo), preco_unitario: num(novo.preco) })
+      const { error: e2 } = await supabase.from('escopo_valores').insert({ item_id: data.id, custo_unitario: dinheiro(novo.custo), preco_unitario: dinheiro(novo.preco) })
       if (e2) throw e2
       setNovo({ descricao: '', unidade: 'un', quantidade: '1', custo: '0', preco: '0' })
     })
@@ -120,8 +120,8 @@ export default function Escopo({ obra, orcs, recarregar, setErro }: ObraCtx) {
                     <td><input defaultValue={i.descricao} onBlur={(e) => e.target.value.trim() && e.target.value !== i.descricao && salvarItem(i, { descricao: e.target.value.trim() })} /></td>
                     <td><input className="peq" defaultValue={i.unidade} onBlur={(e) => e.target.value !== i.unidade && salvarItem(i, { unidade: e.target.value })} /></td>
                     <td><input className="peq" defaultValue={i.quantidade} onBlur={(e) => num(e.target.value) > 0 && num(e.target.value) !== i.quantidade && salvarItem(i, { quantidade: num(e.target.value) })} /></td>
-                    <td><input className="med" defaultValue={v?.custo_unitario ?? 0} onBlur={(e) => num(e.target.value) !== (v?.custo_unitario ?? 0) && salvarValor(i, { custo_unitario: num(e.target.value) })} /></td>
-                    <td><input className="med" defaultValue={v?.preco_unitario ?? 0} onBlur={(e) => num(e.target.value) !== (v?.preco_unitario ?? 0) && salvarValor(i, { preco_unitario: num(e.target.value) })} /></td>
+                    <td><input className="med" defaultValue={v?.custo_unitario ?? 0} onBlur={(e) => dinheiro(e.target.value) !== (v?.custo_unitario ?? 0) && salvarValor(i, { custo_unitario: dinheiro(e.target.value) })} /></td>
+                    <td><input className="med" defaultValue={v?.preco_unitario ?? 0} onBlur={(e) => dinheiro(e.target.value) !== (v?.preco_unitario ?? 0) && salvarValor(i, { preco_unitario: dinheiro(e.target.value) })} /></td>
                     <td>{brl(i.quantidade * (v?.preco_unitario ?? 0))}</td>
                     <td><button className="link" onClick={() => remover(i)}>remover</button></td>
                   </tr>

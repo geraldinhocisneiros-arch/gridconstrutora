@@ -10,6 +10,7 @@ import Clientes from './pages/Clientes'
 import Equipe from './pages/Equipe'
 import Fornecedores from './pages/Fornecedores'
 import Recebiveis from './pages/Recebiveis'
+import Terceiros from './pages/Terceiros'
 
 export default function App() {
   const { session, perfil, carregando, pode, sair } = useAuth()
@@ -42,6 +43,7 @@ export default function App() {
           <NavLink to="/" end>Obras</NavLink>
           <NavLink to="/clientes">Clientes</NavLink>
           {pode('compras', 'financeiro') && <NavLink to="/fornecedores">Fornecedores</NavLink>}
+          {pode('financeiro', 'comercial') && <NavLink to="/terceiros">Terceiros</NavLink>}
           {pode('financeiro', 'comercial') && <NavLink to="/recebiveis">Recebíveis</NavLink>}
           {pode() && <NavLink to="/equipe">Equipe</NavLink>}
         </nav>
@@ -57,6 +59,7 @@ export default function App() {
           <Route path="/obras/:id" element={<ObraDetalhe />} />
           <Route path="/clientes" element={<Clientes />} />
           <Route path="/fornecedores" element={pode('compras', 'financeiro') ? <Fornecedores /> : <Navigate to="/" replace />} />
+          <Route path="/terceiros" element={pode('financeiro', 'comercial') ? <Terceiros /> : <Navigate to="/" replace />} />
           <Route path="/recebiveis" element={pode('financeiro', 'comercial') ? <Recebiveis /> : <Navigate to="/" replace />} />
           <Route path="/equipe" element={pode() ? <Equipe /> : <Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />

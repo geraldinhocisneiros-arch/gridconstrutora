@@ -121,3 +121,37 @@ export interface Recebivel {
   data_pagamento: string | null; valor_recebido: number | null; diferenca: number | null
 }
 export interface NfRetencao { nf_id: string; tipo: RetencaoTipo; valor_esperado: number; valor_aplicado: number | null }
+
+// ---------- Fase 4: Terceiros e caixa de obra ----------
+export type ContratoStatus = 'rascunho' | 'vigente' | 'encerrado' | 'rescindido'
+export interface Terceiro {
+  id: string; nome: string; documento: string | null; tipo: 'pf' | 'pj'; contato_nome: string | null
+  telefone: string | null; email: string | null; chave_pix: string | null; cidade: string | null; uf: string | null; ativo: boolean
+}
+export interface Contrato {
+  id: string; obra_id: string; terceiro_id: string; objeto: string; valor_global: number; adiantamento_max_pct: number
+  vigencia_inicio: string; vigencia_fim: string; status: ContratoStatus; assinado_em: string | null
+  terceiros?: { nome: string } | null
+}
+export interface ContratoCampo { id: string; terceiro: string; objeto: string; status: ContratoStatus; avanco: number; vigencia_fim: string }
+export interface AvancoContrato { id: string; contrato_id: string; avanco_pct: number; data: string; observacao: string | null }
+export interface PagamentoTerceiro {
+  id: string; contrato_id: string; obra_id: string; tipo: 'adiantamento' | 'medicao'; valor: number; descricao: string
+  status: 'solicitado' | 'aprovado' | 'pago' | 'cancelado'; solicitado_por: string | null; data_pagamento: string | null
+  forma: string | null; comprovante: string | null; cancelado_motivo: string | null
+}
+export const CATEGORIAS_CAIXA = {
+  alimentacao: 'Alimentação', hospedagem: 'Hospedagem', passagem: 'Passagem', ferramenta: 'Ferramenta',
+  material_avulso: 'Material avulso', combustivel: 'Combustível', outros: 'Outros',
+} as const
+export type CategoriaCaixa = keyof typeof CATEGORIAS_CAIXA
+export interface CaixaMov {
+  id: string; obra_id: string; tipo: 'aporte' | 'despesa' | 'devolucao'; categoria: CategoriaCaixa | null; valor: number
+  data: string; descricao: string; comprovante: string | null; justificativa: string | null
+  status: 'lancada' | 'conferida' | 'glosada'; responsavel_id: string | null; registrado_por: string | null; motivo_glosa: string | null
+}
+export interface CustosObra {
+  orcado_custo: number; orcado_preco: number; compras: number; frete: number; contratos: number; contratos_pago: number
+  contratos_aprovado_a_pagar: number; caixa_gasto: number; caixa_saldo: number; comprometido: number; saldo_orcado: number
+  margem_prevista: number | null
+}

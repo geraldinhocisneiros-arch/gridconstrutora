@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth'
 import { supabase, rpc, msgErro } from '../lib/supabase'
-import { brl } from '../lib/format'
+import { brl, dinheiro } from '../lib/format'
 import {
   nomeFornecedor, valorDoItem,
   type AnaliseCompra, type CompraRow, type Cotacao, type Entrega, type Fornecedor, type Frete, type Material, type MaterialResumo,
@@ -95,7 +95,7 @@ export default function Compras(ctx: ObraCtx) {
   }
   const delCotacao = (c: Cotacao) => rodar(async () => ok(await supabase.from('cotacoes').delete().eq('id', c.id)))
   const salvarPreco = (c: Cotacao, m: Material, valor: string) => rodar(async () => {
-    const n = num(valor)
+    const n = dinheiro(valor)
     const it = c.cotacao_itens.find((i) => i.material_id === m.id)
     if (n <= 0) { if (it) ok(await supabase.from('cotacao_itens').delete().eq('id', it.id)) }
     else if (it) { if (it.preco_unitario !== n) ok(await supabase.from('cotacao_itens').update({ preco_unitario: n }).eq('id', it.id)) }

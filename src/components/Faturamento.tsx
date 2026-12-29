@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth'
 import { supabase, rpc, msgErro } from '../lib/supabase'
-import { brl, dataBR, hojeISO } from '../lib/format'
+import { brl, dataBR, dinheiro as num, hojeISO } from '../lib/format'
 import { RETENCOES, type NfRetencao, type Recebivel, type RetencaoTipo } from '../lib/types'
 import { AcaoComTexto, Campo } from './ui'
 import type { ObraCtx } from '../pages/ObraDetalhe'
 
-const num = (v: string) => { const n = Number(String(v).replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0 }
 const TIPOS = Object.keys(RETENCOES) as RetencaoTipo[]
 type Valores = Partial<Record<RetencaoTipo, string>>
 const lista = (v: Valores) => TIPOS.flatMap((t) => (num(v[t] ?? '') > 0 ? [{ tipo: t, valor: num(v[t] ?? '') }] : []))
