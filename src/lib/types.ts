@@ -153,5 +153,40 @@ export interface CaixaMov {
 export interface CustosObra {
   orcado_custo: number; orcado_preco: number; compras: number; frete: number; contratos: number; contratos_pago: number
   contratos_aprovado_a_pagar: number; caixa_gasto: number; caixa_saldo: number; comprometido: number; saldo_orcado: number
+  locacoes?: number; locacoes_sem_diaria?: number; viagens?: number
   margem_prevista: number | null
+}
+
+// ---------- Fase 5: Campo ----------
+export interface Visita {
+  id: string; obra_id: string; data: string; responsavel_id: string; observacoes: string | null
+  status: 'aberta' | 'concluida'; resumo: string | null; concluida_em: string | null
+}
+export interface ObraFoto {
+  id: string; obra_id: string; visita_id: string | null; caminho: string; ambiente: string | null; legenda: string | null
+  tirada_em: string; descartada_em: string | null
+}
+export type Gravidade = 'ok' | 'atencao' | 'critico'
+export interface ItemRelatorio { ambiente: string; observacao: string; gravidade?: Gravidade; foto_ids?: string[] }
+export interface RelatorioFoto {
+  id: string; obra_id: string; status: 'rascunho' | 'aprovado' | 'substituido'; origem: 'manual' | 'ia'; modelo: string | null
+  resumo: string | null; itens: ItemRelatorio[]; editado_por: string | null; editado_em: string; aprovado_em: string | null
+}
+export interface Locacao {
+  id: string; obra_id: string; obra_codigo: string; obra_titulo: string; locadora: string; descricao: string; quantidade: number
+  retirada_em: string; devolucao_prevista: string; devolvida_em: string | null; condicao_devolucao: string | null
+  status: 'ativa' | 'devolvida' | 'cancelada'; observacoes: string | null
+  diaria: number | null; dias_uso: number; atrasada: boolean; dias_para_devolver: number | null; custo: number | null
+}
+export interface Viagem {
+  id: string; obra_id: string; obra_codigo: string; obra_titulo: string; viajante_id: string; viajante_nome: string
+  origem: string | null; destino_cidade: string; destino_uf: string; ida_em: string; volta_em: string; motivo: string
+  passagem_estimada: number; hospedagem_diaria: number; alimentacao_diaria: number; estimado_total: number
+  status: 'solicitada' | 'aprovada' | 'negada' | 'cancelada' | 'encerrada'; solicitado_por: string | null
+  motivo_decisao: string | null; justificativa_excesso: string | null; real_total: number; a_conferir: number
+}
+export interface ViagemCusto {
+  id: string; viagem_id: string; tipo: 'passagem' | 'hospedagem' | 'alimentacao' | 'outros'; valor: number; data: string
+  descricao: string; comprovante: string | null; justificativa: string | null; status: 'lancada' | 'conferida' | 'glosada'
+  lancado_por: string | null; motivo_glosa: string | null
 }

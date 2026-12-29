@@ -66,6 +66,26 @@ Limites atuais: um pagamento por NF (sem baixa parcial) e sem relatório de flux
 
 Limites atuais: comprovantes são só referência em texto (sem upload de arquivo), não há retenção de garantia/INSS sobre terceiros, e **pagamentos a fornecedores de materiais e despesas gerais da empresa (fora de obra) ainda não são controlados** (previsto como fase 4b).
 
+## Fase 5 · Campo
+
+| Controle | Como funciona |
+|---|---|
+| Visita técnica | Campo/Comercial inicia e conclui (resumo + **ao menos 1 material levantado**). Conclui o marco sozinho; marcos de visita e relatório **não têm mais botão manual** (a diretoria pode dispensar com justificativa) |
+| Fotos | Bucket privado `obra-fotos` (máx. 5 MB, JPEG/PNG/WebP), reduzidas no aparelho (~1600 px). Nada é apagado: descartar exige motivo e é barrado se a foto sustenta um relatório aprovado |
+| Relatório fotográfico | Itens por ambiente (gravidade ok/atenção/crítico + fotos). Escrito à mão ou **rascunho sugerido por IA**; **quem editou por último não aprova** (Comercial/Diretoria aprova); exige visita concluída e **mínimo de 3 fotos válidas** |
+| Ferramentas alugadas | Retirada, devolução prevista, prorrogação (com motivo), devolução (com condição). Custo = diária × qtd × dias; **atraso em vermelho**. O Campo registra mas **não vê a diária** |
+| Viagens | Solicitação **antes** (estimativa = passagem + hospedagem × noites + alimentação × dias) → aprovação do Financeiro (quem pede não decide) → custos com comprovante (ou justificativa) → conferência por outra pessoa → encerramento; gasto acima do estimado exige justificativa. Não compra passagem |
+| Custos da obra | Ferramentas e viagens entram no comprometido; locação sem diária gera alerta de custo subestimado |
+| Painel *Em campo* | Ferramentas em uso/atrasadas e viagens a decidir, de todas as obras |
+
+**IA do relatório (configuração obrigatória para usar):** a Edge Function `analisar-fotos` (`supabase/functions/analisar-fotos`) já está publicada, mas precisa do secret `ANTHROPIC_API_KEY`
+(Supabase → Edge Functions → Secrets; modelo opcional em `ANTHROPIC_MODEL`). **Nunca coloque a chave no código nem no chat.** Sem a chave o botão responde "IA não configurada" e o relatório segue 100% manual.
+**Privacidade:** ao pedir o rascunho, até 12 fotos da obra são enviadas à API da Anthropic. Avise o cliente se o contrato exigir confidencialidade. A IA só gera **rascunho**; nada vira relatório sem revisão e aprovação humana.
+
+**Sem sinal:** o app abre offline (service worker) e **fotos** ficam em fila no aparelho e sobem sozinhas quando a conexão volta (mantenha o app aberto; fila é por aparelho/navegador). Os demais lançamentos (pagamentos, caixa, viagens…) **exigem conexão** de propósito, porque dependem de saldo, limites e aprovações validados no servidor.
+
+Limites atuais: locadora é texto livre (sem cadastro); custos de viagem sem upload de comprovante; não há alerta ativo (e-mail/WhatsApp) de ferramenta atrasada — só o painel.
+
 ## Roadmap
 
 1. ✅ Núcleo
@@ -73,7 +93,7 @@ Limites atuais: comprovantes são só referência em texto (sem upload de arquiv
 3. ✅ Recebimento: NF, 60 dias, antecipação (7 dias), retenções esperadas × recebidas, status no portal do cliente
 4. ✅ Terceiros e caixa de obra: contratos de empreitada, pagamentos, adiantamentos e prestação de contas
 4b. Contas a pagar de fornecedores e pagamentos gerais da empresa
-5. Campo: visita e relatório fotográfico com IA, ferramentas alugadas, alimentação/hospedagem, viagens
+5. ✅ Campo: visita e relatório fotográfico (IA como rascunho), ferramentas alugadas, viagens/hospedagem/alimentação, fotos offline
 
 ## Stack (a mais barata possível)
 
@@ -83,7 +103,7 @@ as regras vivem no banco (`supabase/migrations`). O `dist/` pode ser hospedado e
 ## Como colocar no ar
 
 O projeto Supabase **Grid Construtora** (`gvrokmxsjumndxmbacte`, região São Paulo) já existe e as migrações
-`0001` a `0006` já foram aplicadas nele. Em um projeto novo, aplique os seis arquivos de `supabase/migrations/`, em ordem
+`0001` a `0007` já foram aplicadas nele. Em um projeto novo, aplique os sete arquivos de `supabase/migrations/`, em ordem
 (SQL Editor → colar → Run).
 
 1. **Variáveis**: copie `.env.example` para `.env` (ou configure na hospedagem) com `VITE_SUPABASE_URL` e
@@ -105,9 +125,10 @@ for f in supabase/migrations/000*.sql; do psql -v ON_ERROR_STOP=1 -d gridtest -f
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/01_nucleo.test.sql   # deve terminar com "TODOS OS TESTES PASSARAM"
 # 02 e 03 exigem banco novo (recrie o gridtest antes de cada um):
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/02_compras.test.sql  # "TODOS OS TESTES DE COMPRAS PASSARAM"
-# 03 e 04 também exigem banco novo:
+# 03, 04 e 05 também exigem banco novo:
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/03_recebimento.test.sql  # "TODOS OS TESTES DE RECEBIMENTO PASSARAM"
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/04_terceiros_caixa.test.sql  # "TODOS OS TESTES DE TERCEIROS E CAIXA PASSARAM"
+psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/05_campo.test.sql  # "TODOS OS TESTES DE CAMPO PASSARAM"
 ```
 
 ## Pontos a validar com o contador

@@ -12,6 +12,9 @@ import Compras from '../components/Compras'
 import Faturamento from '../components/Faturamento'
 import TerceirosObra from '../components/Terceiros'
 import Caixa from '../components/Caixa'
+import CampoObra from '../components/Campo'
+import FerramentasObra from '../components/Ferramentas'
+import ViagensObra from '../components/Viagens'
 import Historico from '../components/Historico'
 
 export interface ObraCtx {
@@ -24,7 +27,7 @@ export interface ObraCtx {
   recarregar: () => Promise<void>
   setErro: (m: string | null) => void
 }
-type Aba = 'resumo' | 'escopo' | 'preparacao' | 'compras' | 'terceiros' | 'caixa' | 'faturamento' | 'historico'
+type Aba = 'resumo' | 'escopo' | 'preparacao' | 'compras' | 'terceiros' | 'caixa' | 'campo' | 'ferramentas' | 'viagens' | 'faturamento' | 'historico'
 
 export default function ObraDetalhe() {
   const { id } = useParams()
@@ -59,6 +62,7 @@ export default function ObraDetalhe() {
   const mostrarPrep = obra.etapa === 'preparacao' || dados.marcos.length > 0
   const mostrarTerc = ['preparacao', 'em_execucao', 'concluida', 'faturada', 'recebida'].includes(obra.etapa) && pode('campo', 'comercial', 'financeiro')
   const mostrarCaixa = ['preparacao', 'em_execucao', 'concluida', 'faturada', 'recebida'].includes(obra.etapa) && pode('campo', 'compras', 'comercial', 'financeiro')
+  const mostrarViag = mostrarPrep && pode('campo', 'comercial', 'financeiro')
   const mostrarFat = ['concluida', 'faturada', 'recebida'].includes(obra.etapa) && pode('comercial', 'financeiro')
 
   return (
@@ -83,6 +87,9 @@ export default function ObraDetalhe() {
         {mostrarPrep && <button className={aba === 'compras' ? 'ativa' : ''} onClick={() => setAba('compras')}>Compras</button>}
         {mostrarTerc && <button className={aba === 'terceiros' ? 'ativa' : ''} onClick={() => setAba('terceiros')}>Terceiros</button>}
         {mostrarCaixa && <button className={aba === 'caixa' ? 'ativa' : ''} onClick={() => setAba('caixa')}>Caixa</button>}
+        {mostrarPrep && <button className={aba === 'campo' ? 'ativa' : ''} onClick={() => setAba('campo')}>Campo</button>}
+        {mostrarPrep && <button className={aba === 'ferramentas' ? 'ativa' : ''} onClick={() => setAba('ferramentas')}>Ferramentas</button>}
+        {mostrarViag && <button className={aba === 'viagens' ? 'ativa' : ''} onClick={() => setAba('viagens')}>Viagens</button>}
         {mostrarFat && <button className={aba === 'faturamento' ? 'ativa' : ''} onClick={() => setAba('faturamento')}>Faturamento</button>}
         <button className={aba === 'historico' ? 'ativa' : ''} onClick={() => setAba('historico')}>Histórico</button>
       </div>
@@ -111,6 +118,9 @@ export default function ObraDetalhe() {
       {aba === 'compras' && mostrarPrep && <Compras {...ctx} />}
       {aba === 'terceiros' && mostrarTerc && <TerceirosObra {...ctx} />}
       {aba === 'caixa' && mostrarCaixa && <Caixa {...ctx} />}
+      {aba === 'campo' && mostrarPrep && <CampoObra {...ctx} />}
+      {aba === 'ferramentas' && mostrarPrep && <FerramentasObra {...ctx} />}
+      {aba === 'viagens' && mostrarViag && <ViagensObra {...ctx} />}
       {aba === 'faturamento' && mostrarFat && <Faturamento {...ctx} />}
       {aba === 'historico' && <Historico {...ctx} />}
     </section>

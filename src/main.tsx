@@ -14,3 +14,8 @@ createRoot(document.getElementById('root')!).render(
     </HashRouter>
   </React.StrictMode>,
 )
+
+// Permite abrir o aplicativo sem sinal (só a casca; dados e lançamentos continuam exigindo conexão, exceto fotos).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js').catch(() => undefined) })
+}

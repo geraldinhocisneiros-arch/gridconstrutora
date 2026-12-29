@@ -77,7 +77,8 @@ export default function TerceirosObra(ctx: ObraCtx) {
             <div className={`kpi ${custos.saldo_orcado < 0 ? 'alerta' : ''}`}><small className="muted">Saldo do orçado</small><strong>{brl(custos.saldo_orcado)}</strong></div>
             <div className="kpi"><small className="muted">Margem prevista</small><strong>{custos.margem_prevista == null ? '—' : pct(custos.margem_prevista)}</strong></div>
           </div>
-          <p className="muted">Compras {brl(custos.compras)} · Frete {brl(custos.frete)} · Contratos {brl(custos.contratos)} (pago {brl(custos.contratos_pago)}) · Caixa de obra gasto {brl(custos.caixa_gasto)}.
+          <p className="muted">Compras {brl(custos.compras)} · Frete {brl(custos.frete)} · Contratos {brl(custos.contratos)} (pago {brl(custos.contratos_pago)}) · Caixa de obra gasto {brl(custos.caixa_gasto)} · Ferramentas {brl(custos.locacoes ?? 0)} · Viagens {brl(custos.viagens ?? 0)}.
+            {(custos.locacoes_sem_diaria ?? 0) > 0 && <strong className="estouro"> {custos.locacoes_sem_diaria} locação(ões) sem diária definida: custo subestimado.</strong>}
             {excedeu && <strong className="estouro"> Atenção: o comprometido já passa do custo orçado.</strong>}</p>
         </>
       )}
