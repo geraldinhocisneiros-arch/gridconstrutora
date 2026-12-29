@@ -125,11 +125,15 @@ begin
 
   -- Marcos: dependências, papéis e módulos.
   perform tt.eu(u_cam);
-  perform tt.deve_falhar(format($q$select concluir_marco('%s','relatorio_fotografico')$q$, v_obra), 'Antes é preciso concluir');
-  perform concluir_marco(v_obra, 'visita_tecnica', 'Visita feita com o gerente da loja');
-  perform concluir_marco(v_obra, 'relatorio_fotografico');
+  -- Fase 5: visita e relatório fotográfico são do módulo Campo (ver 05_campo); à mão, só a diretoria dispensa.
+  perform tt.deve_falhar(format($q$select concluir_marco('%s','relatorio_fotografico')$q$, v_obra), 'automaticamente pelo módulo');
+  perform tt.deve_falhar(format($q$select concluir_marco('%s','visita_tecnica')$q$, v_obra), 'automaticamente pelo módulo');
+  perform tt.eu(u_dir);
+  perform dispensar_marco(v_obra, 'visita_tecnica', 'Visita feita com o gerente da loja (teste do núcleo)');
+  perform dispensar_marco(v_obra, 'relatorio_fotografico', 'Relatório dispensado no teste do núcleo');
+  perform tt.eu(u_cam);
   perform tt.deve_falhar(format($q$select concluir_marco('%s','termo_aceite')$q$, v_obra), 'em execução');
-  perform tt.deve_falhar(format($q$select concluir_marco('%s','visita_tecnica')$q$, v_obra), 'já foi concluído');
+  perform tt.deve_falhar(format($q$select dispensar_marco('%s','visita_tecnica','de novo')$q$, v_obra), 'Somente a diretoria');
   perform tt.deve_falhar(format($q$select concluir_marco('%s','cotacoes')$q$, v_obra), 'não pode concluir');
   perform tt.eu(u_cmp);
   perform tt.deve_falhar(format($q$select concluir_marco('%s','cotacoes')$q$, v_obra), 'automaticamente pelo módulo');

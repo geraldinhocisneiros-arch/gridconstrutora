@@ -76,9 +76,9 @@ begin
 
   -- TRAVA: sem visita técnica não envia.
   perform tt.deve_falhar(format($q$select enviar_compra_aprovacao('%s')$q$, v_obra), 'Visita técnica ainda não realizada');
-  perform tt.eu(u_cam);
-  perform concluir_marco(v_obra, 'visita_tecnica');
-  perform concluir_marco(v_obra, 'relatorio_fotografico');
+  perform tt.eu(u_dir);
+  perform dispensar_marco(v_obra, 'visita_tecnica', 'Visita dispensada no teste de compras');
+  perform dispensar_marco(v_obra, 'relatorio_fotografico', 'Relatório dispensado no teste de compras');
 
   -- TRAVA: menos de 3 cotações.
   perform tt.eu(u_cmp);
@@ -184,7 +184,8 @@ begin
   v_obra2 := tt.preparar(u_com, v_cli, 'Obra B');
   perform tt.eu(u_cam);
   insert into obra_materiais (obra_id, descricao, quantidade) values (v_obra2, 'Tinta acrílica', 10) returning id into m1;
-  perform concluir_marco(v_obra2, 'visita_tecnica');
+  perform tt.eu(u_dir);
+  perform dispensar_marco(v_obra2, 'visita_tecnica', 'Visita dispensada no teste de compras');
   perform tt.eu(u_cmp);
   insert into cotacoes (obra_id, fornecedor_id) values (v_obra2, f1) returning id into c1;
   insert into cotacao_itens (cotacao_id, material_id, preco_unitario) values (c1, m1, 200);
