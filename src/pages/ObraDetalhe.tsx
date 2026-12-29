@@ -7,6 +7,7 @@ import { BadgeEtapa, Erro } from '../components/ui'
 import FluxoAcoes from '../components/FluxoAcoes'
 import Escopo from '../components/Escopo'
 import Marcos from '../components/Marcos'
+import Compras from '../components/Compras'
 import Historico from '../components/Historico'
 
 export interface ObraCtx {
@@ -19,7 +20,7 @@ export interface ObraCtx {
   recarregar: () => Promise<void>
   setErro: (m: string | null) => void
 }
-type Aba = 'resumo' | 'escopo' | 'preparacao' | 'historico'
+type Aba = 'resumo' | 'escopo' | 'preparacao' | 'compras' | 'historico'
 
 export default function ObraDetalhe() {
   const { id } = useParams()
@@ -71,6 +72,7 @@ export default function ObraDetalhe() {
         <button className={aba === 'resumo' ? 'ativa' : ''} onClick={() => setAba('resumo')}>Fluxo</button>
         <button className={aba === 'escopo' ? 'ativa' : ''} onClick={() => setAba('escopo')}>Escopo e orçamento</button>
         {mostrarPrep && <button className={aba === 'preparacao' ? 'ativa' : ''} onClick={() => setAba('preparacao')}>Preparação e marcos</button>}
+        {mostrarPrep && <button className={aba === 'compras' ? 'ativa' : ''} onClick={() => setAba('compras')}>Compras</button>}
         <button className={aba === 'historico' ? 'ativa' : ''} onClick={() => setAba('historico')}>Histórico</button>
       </div>
 
@@ -95,6 +97,7 @@ export default function ObraDetalhe() {
       )}
       {aba === 'escopo' && <Escopo {...ctx} />}
       {aba === 'preparacao' && mostrarPrep && <Marcos {...ctx} />}
+      {aba === 'compras' && mostrarPrep && <Compras {...ctx} />}
       {aba === 'historico' && <Historico {...ctx} />}
     </section>
   )

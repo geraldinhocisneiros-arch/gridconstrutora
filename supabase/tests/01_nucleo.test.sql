@@ -1,5 +1,5 @@
 -- Teste do núcleo: percorre o fluxo com papéis diferentes e tenta burlar as travas.
--- Uso (Postgres de teste, após 00_stub_supabase.sql e as migrações 0001, 0002 e 0003):
+-- Uso (Postgres de teste, após 00_stub_supabase.sql e as migrações 0001 a 0004):
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/01_nucleo.test.sql
 create schema if not exists tt;
 grant usage on schema tt to authenticated;
@@ -144,10 +144,14 @@ begin
   perform dispensar_marco(v_obra, 'compras_liberadas', 'Compra única já aprovada pelo cliente');
   perform dispensar_marco(v_obra, 'contrato_empreitada', 'Mão de obra própria nesta obra, sem terceiros');
 
+  -- Fase 2: frete e materiais entregues são do módulo de compras; sem ele, só a diretoria dispensa.
   perform tt.eu(u_cmp);
-  perform concluir_marco(v_obra, 'frete');
+  perform tt.deve_falhar(format($q$select concluir_marco('%s','frete')$q$, v_obra), 'automaticamente pelo módulo');
   perform tt.eu(u_cam);
-  perform concluir_marco(v_obra, 'materiais_entregues');
+  perform tt.deve_falhar(format($q$select concluir_marco('%s','materiais_entregues')$q$, v_obra), 'automaticamente pelo módulo');
+  perform tt.eu(u_dir);
+  perform dispensar_marco(v_obra, 'frete', 'Retirada feita pela própria equipe, sem transportadora');
+  perform dispensar_marco(v_obra, 'materiais_entregues', 'Obra somente de mão de obra, sem materiais');
 
   perform tt.eu(u_com);
   perform avancar_etapa(v_obra, 'em_execucao', null, '{"inicio_real":"2026-03-12"}');

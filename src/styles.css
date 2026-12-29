@@ -87,3 +87,20 @@ ul.marcos li.concluido { border-left-color: var(--ok); } ul.marcos li.dispensado
 ul.historico li { border-left: 3px solid var(--line); padding: .1rem .7rem; }
 .acao-texto { display: grid; gap: .4rem; min-width: min(360px, 100%); }
 @media (max-width: 560px) { .grade2 { grid-template-columns: 1fr; } .topo nav { order: 3; flex-basis: 100%; } }
+
+/* Compras */
+.etapa-titulo { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 1.2rem 0 .5rem; } .etapa-titulo h3 { margin: 0; }
+.status-compra { padding: .1rem .6rem; border-radius: 99px; font-size: .78rem; font-weight: 600; background: #e5e9ee; }
+.status-compra.em_aprovacao { background: #fff1cc; color: #7a4a05; } .status-compra.liberada { background: #dcfce7; color: #166534; }
+table.mapa th, table.mapa td { min-width: 120px; } table.mapa th:first-child, table.mapa td:first-child { min-width: 190px; }
+table.mapa td.melhor input { border-color: var(--ok); background: #f0fdf4; } table.mapa td.escolhido { background: #eef6ff; }
+table.mapa td input[type=text] { min-width: 80px; } .celula { display: flex; gap: .35rem; align-items: center; }
+table.mapa tr.just td { background: #fafbfc; font-size: .85rem; } table.mapa tr.just textarea { min-height: 54px; }
+.badge-ok, .badge-ruim { padding: .1rem .5rem; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+.badge-ok { background: #dcfce7; color: #166534; } .badge-ruim { background: #fde2e2; color: #991b1b; }
+ul.pendencias { margin: .3rem 0 0; padding-left: 1.1rem; } .progresso { height: 8px; background: #e5e9ee; border-radius: 99px; overflow: hidden; min-width: 90px; }
+.progresso > span { display: block; height: 100%; background: var(--ok); }
+.resumo-valores { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0; } .resumo-valores div { display: flex; flex-direction: column; } .resumo-valores strong { font-size: 1.1rem; }
+.estouro { color: var(--bad); font-weight: 600; }
+input[type=radio], input[type=checkbox] { width: auto; min-width: 0; flex: none; accent-color: var(--accent, #0b5fff); }
+table.mapa td input[type=radio] { width: 18px; height: 18px; }

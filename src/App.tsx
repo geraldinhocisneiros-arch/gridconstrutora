@@ -8,6 +8,7 @@ import NovaObra from './pages/NovaObra'
 import ObraDetalhe from './pages/ObraDetalhe'
 import Clientes from './pages/Clientes'
 import Equipe from './pages/Equipe'
+import Fornecedores from './pages/Fornecedores'
 
 export default function App() {
   const { session, perfil, carregando, pode, sair } = useAuth()
@@ -39,6 +40,7 @@ export default function App() {
         <nav>
           <NavLink to="/" end>Obras</NavLink>
           <NavLink to="/clientes">Clientes</NavLink>
+          {pode('compras', 'financeiro') && <NavLink to="/fornecedores">Fornecedores</NavLink>}
           {pode() && <NavLink to="/equipe">Equipe</NavLink>}
         </nav>
         <div className="usuario">
@@ -52,6 +54,7 @@ export default function App() {
           <Route path="/obras/nova" element={<NovaObra />} />
           <Route path="/obras/:id" element={<ObraDetalhe />} />
           <Route path="/clientes" element={<Clientes />} />
+          <Route path="/fornecedores" element={pode('compras', 'financeiro') ? <Fornecedores /> : <Navigate to="/" replace />} />
           <Route path="/equipe" element={pode() ? <Equipe /> : <Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

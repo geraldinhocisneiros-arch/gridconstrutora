@@ -77,3 +77,30 @@ export function valorDoItem(i: EscopoItem): EscopoValor | null {
   const v = i.escopo_valores
   return Array.isArray(v) ? (v[0] ?? null) : v
 }
+
+// ---------- Fase 2: Compras ----------
+export type CompraStatus = 'em_cotacao' | 'em_aprovacao' | 'liberada'
+export interface Fornecedor {
+  id: string; razao_social: string; nome_fantasia: string | null; cnpj: string | null
+  tipo: 'material' | 'frete' | 'ambos'; contato_nome: string | null; telefone: string | null
+  email: string | null; cidade: string | null; uf: string | null; ativo: boolean; observacoes: string | null
+}
+export const nomeFornecedor = (f: Pick<Fornecedor, 'razao_social' | 'nome_fantasia'> | undefined) =>
+  f ? (f.nome_fantasia ?? f.razao_social) : '—'
+export interface Material {
+  id: string; obra_id: string; ordem: number; descricao: string; unidade: string; quantidade: number
+  cotacao_item_escolhido_id: string | null; justificativa_escolha: string | null; justificativa_poucas_cotacoes: string | null
+}
+export interface MaterialResumo { material_id: string; recebido: number }
+export interface CotacaoItem { id: string; cotacao_id: string; material_id: string; preco_unitario: number }
+export interface Cotacao {
+  id: string; fornecedor_id: string; prazo_entrega_dias: number | null; condicao_pagamento: string | null
+  cotacao_itens: CotacaoItem[]
+}
+export interface Frete {
+  id: string; fornecedor_id: string; descricao: string | null; origem: string | null; destino: string | null
+  valor: number; data_prevista: string | null
+}
+export interface Entrega { id: string; recebido_em: string; nota_fiscal: string | null; observacao: string | null }
+export interface CompraRow { obra_id: string; status: CompraStatus; enviado_em: string | null; liberado_em: string | null }
+export interface AnaliseCompra { pendencias: string[]; excecoes: number; total: number }
