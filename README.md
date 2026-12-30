@@ -64,7 +64,7 @@ Limites atuais: um pagamento por NF (sem baixa parcial) e sem relatório de flux
 | Caixa de obra | Livro-razão imutável: aporte (Financeiro, com responsável), despesa (Campo/Compras/Financeiro, com saldo suficiente e comprovante ou justificativa), conferência/glosa (quem lançou não confere), devolução de saldo |
 | Custos da obra | Orçado × comprometido (compras + frete + contratos + caixa) e margem prevista; só Financeiro/Comercial |
 
-Limites atuais: comprovantes são só referência em texto (sem upload de arquivo), não há retenção de garantia/INSS sobre terceiros, e **pagamentos a fornecedores de materiais e despesas gerais da empresa (fora de obra) ainda não são controlados** (previsto como fase 4b).
+Limites atuais: comprovantes são só referência em texto (sem upload de arquivo) e não há retenção de garantia/INSS sobre terceiros. Pagamentos a fornecedores de materiais e despesas gerais da empresa entram na Fase 4b (abaixo).
 
 ## Fase 5 · Campo
 
@@ -86,13 +86,33 @@ Limites atuais: comprovantes são só referência em texto (sem upload de arquiv
 
 Limites atuais: locadora é texto livre (sem cadastro); custos de viagem sem upload de comprovante; não há alerta ativo (e-mail/WhatsApp) de ferramenta atrasada — só o painel.
 
+## Fase 4b · Contas a pagar
+
+| Controle | Como funciona |
+|---|---|
+| Lançar | Só Financeiro/Diretoria. Origem **material**, **frete** (de uma obra) ou **despesa geral** (sem obra, com categoria). Parcelamento até 36× (dividir o total, ou repetir o valor como no aluguel; mensal ou a cada N dias) |
+| Três pontas (material) | O título só nasce para fornecedor com **compra liberada** na obra. Cobrar acima do **recebido e conferido** na obra é *pagamento antecipado* (exige justificativa e fica marcado). Acima do **liberado** só a Diretoria lança, com justificativa |
+| Duplicidade | Mesmo fornecedor + mesmo documento + mesma parcela não entra duas vezes (cancelada libera de novo) |
+| Aprovar → pagar | Quem lançou não aprova (Diretoria é exceção). Baixa exige data, forma e comprovante; juros, multa e desconto ficam registrados e o valor pago é conferido pelo banco |
+| Estorno | Só Diretoria, com motivo. O pagamento antigo **não é apagado**: fica estornado e a conta volta a "aprovada" |
+| Cancelar | Só conta não paga; pode cancelar as parcelas seguintes de uma vez |
+| Visibilidade | Financeiro/Diretoria veem tudo. Compras veem só material/frete (leitura). Campo e Comercial não veem contas a pagar |
+| Painel *A pagar* | Vencidas, 7 dias, a aprovar, aprovadas, pago em 30 dias, empreiteiros aguardando e **projeção semanal** (entradas das NFs × saídas) |
+| Custos da obra | Mostra cobrado, pago e vencido por fornecedor; o que passar do liberado entra no *comprometido* |
+
+Cada conta tem uma trilha (lançada, aprovada, ajustada, paga, estornada) e, quando é de obra, aparece também no histórico da obra.
+
+**Leia a projeção como projeção:** as entradas são as NFs em aberto, líquidas das retenções esperadas, **no dia do vencimento**. Cliente que atrasa empurra o dinheiro, e a conta continua vencendo. NF já antecipada não entra de novo. Não inclui folha, impostos que ainda não foram lançados nem empreiteiros fora de contrato.
+
+Limites atuais: sem upload de boleto/NF (só número do documento e linha digitável/chave PIX em texto), sem pagamento parcial de uma conta (para pagar em partes, lance parcelas), sem conciliação com o extrato do banco e sem aviso ativo de vencimento (e-mail/WhatsApp): quem não abrir o painel não é avisado. Valores acima de um limite não exigem aprovação extra da Diretoria — se quiser essa trava, é uma regra fácil de acrescentar, mas o limite precisa vir de você.
+
 ## Roadmap
 
 1. ✅ Núcleo
 2. ✅ Compras: mapa de cotações (mín. 3), aprovação, frete, conferência de entrega
 3. ✅ Recebimento: NF, 60 dias, antecipação (7 dias), retenções esperadas × recebidas, status no portal do cliente
 4. ✅ Terceiros e caixa de obra: contratos de empreitada, pagamentos, adiantamentos e prestação de contas
-4b. Contas a pagar de fornecedores e pagamentos gerais da empresa
+4b. ✅ Contas a pagar de fornecedores e pagamentos gerais da empresa, com projeção semanal de caixa
 5. ✅ Campo: visita e relatório fotográfico (IA como rascunho), ferramentas alugadas, viagens/hospedagem/alimentação, fotos offline
 
 ## Stack (a mais barata possível)
@@ -103,7 +123,7 @@ as regras vivem no banco (`supabase/migrations`). O `dist/` pode ser hospedado e
 ## Como colocar no ar
 
 O projeto Supabase **Grid Construtora** (`gvrokmxsjumndxmbacte`, região São Paulo) já existe e as migrações
-`0001` a `0007` já foram aplicadas nele. Em um projeto novo, aplique os sete arquivos de `supabase/migrations/`, em ordem
+`0001` a `0008` já foram aplicadas nele. Em um projeto novo, aplique os oito arquivos de `supabase/migrations/`, em ordem
 (SQL Editor → colar → Run).
 
 1. **Variáveis**: copie `.env.example` para `.env` (ou configure na hospedagem) com `VITE_SUPABASE_URL` e
@@ -125,10 +145,11 @@ for f in supabase/migrations/000*.sql; do psql -v ON_ERROR_STOP=1 -d gridtest -f
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/01_nucleo.test.sql   # deve terminar com "TODOS OS TESTES PASSARAM"
 # 02 e 03 exigem banco novo (recrie o gridtest antes de cada um):
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/02_compras.test.sql  # "TODOS OS TESTES DE COMPRAS PASSARAM"
-# 03, 04 e 05 também exigem banco novo:
+# 03, 04, 05 e 06 também exigem banco novo:
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/03_recebimento.test.sql  # "TODOS OS TESTES DE RECEBIMENTO PASSARAM"
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/04_terceiros_caixa.test.sql  # "TODOS OS TESTES DE TERCEIROS E CAIXA PASSARAM"
 psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/05_campo.test.sql  # "TODOS OS TESTES DE CAMPO PASSARAM"
+psql -v ON_ERROR_STOP=1 -d gridtest -f supabase/tests/06_contas_pagar.test.sql  # "TODOS OS TESTES DE CONTAS A PAGAR PASSARAM"
 ```
 
 ## Pontos a validar com o contador

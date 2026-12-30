@@ -136,3 +136,14 @@ tr.glosada td { text-decoration: line-through; color: var(--muted, #6b7785); }
 .miniaturas label input { position: absolute; top: 2px; left: 2px; }
 .requisitos { list-style: none; padding: 0; margin: .6rem 0; font-size: .88rem; color: var(--muted, #6b7785); } .requisitos li.ok { color: #166534; }
 .alert.aviso { background: #fffbeb; border: 1px solid #f3d58a; border-radius: 10px; padding: .6rem .8rem; margin: .6rem 0; display: flex; flex-direction: column; gap: .4rem; }
+/* Contas a pagar */
+button.kpi, a.kpi { text-align: left; cursor: pointer; font: inherit; color: inherit; text-decoration: none; }
+button.kpi:hover, a.kpi:hover { border-color: #9aa7b4; }
+.filtros { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0; }
+.filtros button { border: 1px solid var(--line, #e2e6ea); background: #fff; border-radius: 99px; padding: .3rem .8rem; font-size: .85rem; cursor: pointer; }
+.filtros button.ativa { background: #1f2933; color: #fff; border-color: #1f2933; }
+.tabela-rolavel { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff; }
+.tabela th, .tabela td { padding: .45rem .6rem; border-bottom: 1px solid #eef0f3; text-align: left; white-space: nowrap; }
+.tabela th.num, .tabela td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.historico { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .85rem; } .historico li { padding: .2rem 0; border-top: 1px solid #eef0f3; }

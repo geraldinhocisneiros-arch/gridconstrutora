@@ -154,6 +154,7 @@ export interface CustosObra {
   orcado_custo: number; orcado_preco: number; compras: number; frete: number; contratos: number; contratos_pago: number
   contratos_aprovado_a_pagar: number; caixa_gasto: number; caixa_saldo: number; comprometido: number; saldo_orcado: number
   locacoes?: number; locacoes_sem_diaria?: number; viagens?: number
+  fornecedores_cobrado?: number; fornecedores_pago?: number; fornecedores_vencido?: number; fornecedores_excesso?: number
   margem_prevista: number | null
 }
 
@@ -189,4 +190,35 @@ export interface ViagemCusto {
   id: string; viagem_id: string; tipo: 'passagem' | 'hospedagem' | 'alimentacao' | 'outros'; valor: number; data: string
   descricao: string; comprovante: string | null; justificativa: string | null; status: 'lancada' | 'conferida' | 'glosada'
   lancado_por: string | null; motivo_glosa: string | null
+}
+
+// ---------- Fase 4b: Contas a pagar ----------
+export const CATEGORIAS_GERAIS: Record<string, string> = {
+  aluguel: 'Aluguel', energia_agua: 'Energia / água', telefone_internet: 'Telefone / internet', contabilidade: 'Contabilidade',
+  software: 'Software / sistemas', veiculos: 'Veículos / combustível', impostos_taxas: 'Impostos e taxas', pessoal: 'Pessoal',
+  marketing: 'Marketing', manutencao: 'Manutenção', seguros: 'Seguros', outros: 'Outros',
+}
+export interface Titulo {
+  id: string; origem: 'material' | 'frete' | 'geral'; obra_id: string | null; fornecedor_id: string | null; beneficiario: string
+  categoria: string | null; descricao: string; numero_documento: string | null; emissao: string; vencimento: string; valor: number
+  parcela: number; parcelas: number; grupo_id: string; codigo_pagamento: string | null; antecipado: boolean; excede_liberado: boolean
+  justificativa: string | null; status: 'lancado' | 'aprovado' | 'pago' | 'cancelado'; lancado_por: string | null; lancado_em: string
+  aprovado_por: string | null; aprovado_em: string | null; cancelado_motivo: string | null
+  obra_codigo: string | null; obra_titulo: string | null; fornecedor_nome: string | null
+  situacao: 'paga' | 'cancelada' | 'vencida' | 'a_vencer'; dias_para_vencer: number
+  data_pagamento: string | null; valor_pago: number | null; juros: number | null; multa: number | null; desconto: number | null
+  pgto_forma: string | null; pgto_comprovante: string | null
+}
+export interface TituloEvento { id: string; titulo_id: string; por: string | null; em: string; tipo: string; texto: string }
+export interface Compromisso {
+  obra_id: string; obra_codigo: string; obra_titulo: string; fornecedor_id: string; fornecedor_nome: string; origem: 'material' | 'frete'
+  liberado: number; recebido: number | null; titulado: number; pago: number; a_lancar: number; vencido: number
+}
+export interface SemanaPagar { inicio: string; fim: string; entradas: number; saidas: number; saldo: number; acumulado: number }
+export interface PainelPagar {
+  vencido_valor: number; vencido_qtd: number; sete_dias_valor: number; sete_dias_qtd: number
+  a_aprovar_valor: number; a_aprovar_qtd: number; aprovado_valor: number; aprovado_qtd: number; em_aberto_valor: number
+  antecipados_abertos: number; acima_liberado_abertos: number; pago_30d: number
+  terceiros_solicitados_valor: number; terceiros_solicitados_qtd: number; terceiros_aprovados_valor: number; terceiros_aprovados_qtd: number
+  adiante_saidas: number; adiante_entradas: number; semanas: SemanaPagar[]
 }
